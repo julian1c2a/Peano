@@ -5,14 +5,19 @@
 
 # Escondidos
 .*
+# ⚠⚠ …pero NO los que el repo NECESITA publicar. `.*` ignoraba también `.github/`, y por
+# eso este proyecto NUNCA tuvo CI: el workflow no podía llegar a GitHub, y
+# `gh api repos/julian1c2a/Peano/actions/workflows` devolvía `total_count: 0`. Una CI que
+# no existe no da rojo — no dice nada, que es la peor forma de estar roto. (2026-09-17)
+!.github/
+!.gitignore
+!.gitattributes
 
 # Editor / IDE
 /.vscode
 .vscode
 /.claude
 .claude
-/.github
-.github
 /.idea
 .idea
 nppBackup
@@ -45,3 +50,8 @@ fix_*.ps1
 LSP_2026*.log
 .claude/settings.local.json
 .claude/settings.local.json
+
+# ⚠⚠ `.github` estuvo aquí, y por eso este proyecto NUNCA tuvo CI: el workflow no podía
+# llegar a GitHub. `gh api repos/julian1c2a/Peano/actions/workflows` devolvía
+# `total_count: 0`. Una CI que no existe no da rojo — no dice nada, que es la peor forma
+# de estar roto. Retirado el 2026-09-17.

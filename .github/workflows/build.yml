@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: lake build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install elan (Lean version manager)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --no-modify-path
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      # ⚠️ Escalar de BLOQUE (`run: |`) a propósito. En una sola línea, el `-d:` de `cut`
+      # lleva dos puntos seguidos de espacio y YAML lo interpreta como un mapa: «mapping
+      # values are not allowed here», y el workflow ni arranca (falla en 0 s con «workflow
+      # file issue»). Detectado 2026-09-06 en lean4-project-template.
+      - name: Install Lean toolchain
+        run: |
+          elan toolchain install $(cut -d: -f2 lean-toolchain)
+
+      - name: Cache Lake packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lakefile.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lake-
+
+      - name: Build
+        run: lake build
+
+      - name: Check for sorry
+        run: bash check-sorry.bash
+        continue-on-error: true   # Warning only — change to false to make it blocking
